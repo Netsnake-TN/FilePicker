@@ -1,0 +1,20 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://jitpack.io" }
+    }
+}
+rootProject.name = "FilePicker"
+if (System.getenv("JITPACK") == "true") {
+    include(":filepicker")
+} else {
+    include(":sample", ":filepicker")
+}

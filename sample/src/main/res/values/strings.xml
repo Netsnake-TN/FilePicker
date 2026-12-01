@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="custom_picker">Custom Picker</string>
+    <string name="file_picker_examples">File Picker Examples</string>
+    <string name="file_type_filtering_examples">File Type Filtering</string>
+    <string name="multiple_selection_examples">Multiple Selection</string>
+    <string name="no_selection_yet">No selection yet. Tap a button above to pick files or folders.</string>
+    <string name="open_full_picker">Open Full Picker</string>
+    <string name="pick_documents">Pick Documents (PDF, TXT, DOC, DOCX)</string>
+    <string name="pick_images">Pick Images (JPG, JPEG, PNG, GIF, WEBP)</string>
+    <string name="pick_java_kotlin_files">Pick Java/Kotlin Files</string>
+    <string name="pick_mixed_files_and_folders">Pick Mixed (Files &amp; Folders)</string>
+    <string name="pick_multiple_files">Pick Multiple Files</string>
+    <string name="pick_multiple_folders">Pick Multiple Folders</string>
+    <string name="pick_single_file">Pick Single File</string>
+    <string name="pick_single_folder">Pick Single Folder</string>
+    <string name="pick_sketchware_backup">Pick Sketchware Backup (.swb)</string>
+    <string name="real_world_examples">Real-world Examples</string>
+    <string name="result">Result</string>
+    <string name="selection_result">Selection Result</string>
+    <string name="single_selection_examples">Single Selection</string>
+    </resources>

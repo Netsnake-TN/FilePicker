@@ -1,0 +1,49 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.expressive.filepicker.sample"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.expressive.filepicker.sample"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+
+    buildFeatures {
+        buildConfig = false
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.1"
+    implementation "androidx.activity:activity:1.11.0"
+    implementation "androidx.fragment:fragment:1.5.4"
+    implementation "androidx.core:core:1.16.0"
+    implementation "androidx.core:core-ktx:1.16.0"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:1.1.0"
+    implementation "androidx.drawerlayout:drawerlayout:1.1.1"
+    implementation "androidx.viewpager2:viewpager2:1.0.0"
+    implementation "androidx.transition:transition:1.5.0"
+    implementation "androidx.dynamicanimation:dynamicanimation:1.1.0"
+    implementation "androidx.graphics:graphics-shapes:1.0.1"
+    implementation "com.google.android.material:material:1.14.0-alpha09"
+    implementation project(":filepicker")
+}

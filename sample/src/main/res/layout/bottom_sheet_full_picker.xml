@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+            android:textStyle="bold"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Picker Options"/>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="12dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Selection Mode"/>
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupSelectionMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipModeFile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="File"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipModeFolder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Folder"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipModeBoth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Both"
+                style="@style/Widget.Material3.Chip.Filter"/>
+        </com.google.android.material.chip.ChipGroup>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Essential Options"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchShowActionBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="true"
+            android:text="Show Action Bar"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?android:attr/textColorTertiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Required for search, sort, and layout switching"
+            android:layout_marginStart="16dp"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchMultipleSelection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:checked="false"
+            android:text="Multiple Selection"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:enabled="true"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchShowSortOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:checked="true"
+            android:text="Show Sort Option"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvSortOptionHint"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Requires Action Bar to be enabled"
+            android:layout_marginStart="16dp"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchShowFolderInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:checked="true"
+            android:text="Show Folder Info"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?android:attr/textColorTertiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="May affect performance with many folders"
+            android:layout_marginStart="16dp"/>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Folder Options"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:enabled="false"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchShowCreateFolder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="false"
+            android:text="Show Create Folder Button"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvCreateFolderHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Only available in Folder or Both mode"
+            android:layout_marginStart="16dp"/>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Navigation Lock"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchLockToInitialDir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="false"
+            android:text="Lock to Initial Directory"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?android:attr/textColorTertiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Prevents navigation above the specified directory"
+            android:layout_marginStart="16dp"/>
+        <com.google.android.material.textfield.TextInputLayout
+            android:enabled="false"
+            android:id="@+id/tilInitialDirectory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Initial Directory Path"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etInitialDirectory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="/storage/emulated/0/Download"
+                android:singleLine="true"
+                android:inputType="text"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Persistence Options"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchRememberLastDir"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:checked="false"
+            android:text="Remember Last Directory"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?android:attr/textColorTertiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Restores last browsed directory on picker reopen"
+            android:layout_marginStart="16dp"/>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:id="@+id/switchPersistPreferences"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:checked="false"
+            android:text="Persist Preferences"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?android:attr/textColorTertiary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Saves layout style and sort order across sessions"
+            android:layout_marginStart="16dp"/>
+        <View
+            android:background="?android:attr/listDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvLayoutStyleLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Layout Style"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvLayoutStyleHint"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Requires Action Bar to be enabled"/>
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupLayoutStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLayoutList"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="List"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipLayoutGrid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Grid"
+                style="@style/Widget.Material3.Chip.Filter"/>
+        </com.google.android.material.chip.ChipGroup>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvSortByLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Sort By"/>
+        <TextView
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorPrimary"
+            android:id="@+id/tvSortByHint"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Requires Action Bar to be enabled"/>
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupSortBy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortNameAsc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Name A-Z"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortNameDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Name Z-A"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortSizeAsc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Size ↑"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortSizeDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Size ↓"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortDateAsc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Date ↑"
+                style="@style/Widget.Material3.Chip.Filter"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortDateDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Date ↓"
+                style="@style/Widget.Material3.Chip.Filter"/>
+        </com.google.android.material.chip.ChipGroup>
+        <com.google.android.material.button.MaterialButton
+            android:textSize="16sp"
+            android:id="@+id/btnOpenPicker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="16dp"
+            android:text="Open Picker"
+            style="@style/Widget.Material3Expressive.Button"/>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

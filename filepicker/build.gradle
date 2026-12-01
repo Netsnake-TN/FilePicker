@@ -1,0 +1,55 @@
+plugins {
+    id "com.android.library"
+    id "maven-publish"
+}
+
+group = "com.github.Netsnake-TN"
+version = "1.0.0"
+
+android {
+    namespace "com.expressive.filepicker"
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 36
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                groupId = "com.github.Netsnake-TN"
+                artifactId = "FilePicker"
+                version = "1.0.0"
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    api "com.github.Netsnake-TN:ExpressivepullToRefresh:v1.0.6"
+    implementation "androidx.appcompat:appcompat:1.7.1"
+    implementation "androidx.fragment:fragment:1.5.4"
+    implementation "androidx.core:core:1.16.0"
+    implementation "androidx.recyclerview:recyclerview:1.2.1"
+    implementation "androidx.cardview:cardview:1.0.0"
+    implementation "androidx.constraintlayout:constraintlayout:2.2.1"
+    implementation "androidx.constraintlayout:constraintlayout-core:1.1.1"
+    implementation "com.google.android.material:material:1.14.0-alpha09"
+}

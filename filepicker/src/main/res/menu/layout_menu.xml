@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:icon="@drawable/rounded_view_list_24"
+        android:id="@+id/layout_list"
+        android:title="@string/layout_list"/>
+    <item
+        android:icon="@drawable/rounded_grid_view_24"
+        android:id="@+id/layout_grid"
+        android:title="@string/layout_grid"/>
+</menu>

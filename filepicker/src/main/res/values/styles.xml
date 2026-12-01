@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><style name="Theme.FilePicker.Dialog" parent="@style/ThemeOverlay.Material3Expressive.Dialog">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
+        <item name="actionMenuTextColor">?attr/colorAccent</item>
+        <item name="filePickerOnSecondaryContainerColor">?attr/colorOnSecondaryContainer</item>
+        <item name="filePickerOnSurfaceColor">?attr/colorOnSurface</item>
+        <item name="filePickerOnSurfaceVariantColor">?attr/colorOnSurfaceVariant</item>
+        <item name="filePickerPrimaryColor">?attr/colorPrimary</item>
+        <item name="filePickerSecondaryContainerColor">?attr/colorSecondaryContainer</item>
+    </style>
+    <style name="Widget.FilePicker.Toolbar" parent="@style/Widget.Material3.Toolbar.OnSurface">
+        <item name="subtitleTextAppearance">@style/TextAppearance.Material3.BodySmall</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Material3.TitleLarge.Emphasized</item>
+    </style>
+    </resources>

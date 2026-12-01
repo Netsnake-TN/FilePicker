@@ -1,0 +1,6 @@
+jdk:
+  - openjdk17
+before_install:
+  - yes | sdkmanager "platforms;android-36" > /dev/null 2>&1 || true
+install:
+  - ./gradlew :filepicker:assembleRelease :filepicker:publishReleasePublicationToMavenLocal --no-daemon

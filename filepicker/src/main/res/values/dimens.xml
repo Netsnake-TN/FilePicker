@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><dimen name="breadcrumb_arrow_size">20dp</dimen>
+    <dimen name="breadcrumb_icon_margin_end">2dp</dimen>
+    <dimen name="breadcrumb_icon_size">24dp</dimen>
+    <dimen name="breadcrumb_margin_end">3dp</dimen>
+    <dimen name="breadcrumb_margin_start">3dp</dimen>
+    <dimen name="breadcrumb_min_touch_target">24dp</dimen>
+    <dimen name="breadcrumb_padding_horizontal">8dp</dimen>
+    <dimen name="breadcrumb_padding_vertical">8dp</dimen>
+    <dimen name="breadcrumb_text_max_width">200dp</dimen>
+    </resources>
