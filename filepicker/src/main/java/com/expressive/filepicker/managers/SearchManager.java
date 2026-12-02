@@ -225,7 +225,9 @@ public class SearchManager {
             && shouldIncludeInSearch(file)) {
           results.add(file);
         }
-        if (file.isDirectory() && file.canRead()) {
+        if (file.isDirectory()
+            && file.canRead()
+            && (this.options.isShowHiddenFiles() || !file.getName().startsWith("."))) {
           performRecursiveSearch(file, query, results);
         }
       }
@@ -235,6 +237,9 @@ public class SearchManager {
   }
 
   private boolean shouldIncludeInSearch(File file) {
+    if (!this.options.isShowHiddenFiles() && file.getName().startsWith(".")) {
+      return false;
+    }
     switch (this.options.getSelectionMode()) {
       case FOLDER:
         return file.isDirectory();

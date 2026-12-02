@@ -94,6 +94,9 @@ public class NavigationManager {
   }
 
   private boolean shouldIncludeFile(File file) {
+    if (!this.options.isShowHiddenFiles() && file.getName().startsWith(".")) {
+      return false;
+    }
     switch (this.options.getSelectionMode()) {
       case FOLDER:
         return file.isDirectory();

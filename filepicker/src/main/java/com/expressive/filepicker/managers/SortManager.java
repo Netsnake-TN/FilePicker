@@ -47,7 +47,7 @@ public class SortManager {
     boolean f1IsDir = f1.isDirectory();
     boolean f2IsDir = f2.isDirectory();
     if (f1IsDir != f2IsDir) {
-      return f2IsDir ? 1 : -1;
+      return this.options.isFoldersFirst() ? (f2IsDir ? 1 : -1) : (f1IsDir ? 1 : -1);
     }
     switch (this.options.getSortBy()) {
       case NAME_ASC:

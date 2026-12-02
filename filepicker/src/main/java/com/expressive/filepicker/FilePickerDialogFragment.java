@@ -517,6 +517,9 @@ public class FilePickerDialogFragment extends DialogFragment
     if (actionBarContainer != null && !this.options.isShowActionBar()) {
       actionBarContainer.setVisibility(View.GONE);
     }
+    if (this.actionSearch != null && !this.options.isSearchEnabled()) {
+      this.actionSearch.setVisibility(View.GONE);
+    }
     updatePermissionUI();
     updateSubtitle();
     if (this.permissionManager.hasStoragePermission()) {
@@ -574,7 +577,9 @@ public class FilePickerDialogFragment extends DialogFragment
   }
 
   void handleToggleSearch(View v) {
-    toggleSearch();
+    if (this.options.isSearchEnabled()) {
+      toggleSearch();
+    }
   }
 
   void handleShowSortMenu(View v) {
@@ -647,7 +652,9 @@ public class FilePickerDialogFragment extends DialogFragment
         return true;
       }
       if (keyCode == 34 && event.isCtrlPressed()) {
-        toggleSearch();
+        if (this.options.isSearchEnabled()) {
+          toggleSearch();
+        }
         return true;
       }
       if (keyCode == 46 && event.isCtrlPressed()) {
@@ -694,13 +701,11 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.options.isMultipleSelection()
         && this.actionSelectAll != null
         && this.adapter != null) {
-      if (this.adapter.areAllFilesSelected()) {
-        this.actionSelectAll.setIconResource(R.drawable.rounded_select_all_24);
-        this.actionSelectAll.setContentDescription(getString(R.string.select_all));
-      } else {
-        this.actionSelectAll.setIconResource(R.drawable.rounded_select_24);
-        this.actionSelectAll.setContentDescription(getString(R.string.select_action));
-      }
+      boolean hasSelection = !this.adapter.getSelectedFiles().isEmpty();
+      this.actionSelectAll.setIconResource(
+          hasSelection ? R.drawable.rounded_select_24 : R.drawable.rounded_select_all_24);
+      this.actionSelectAll.setContentDescription(
+          getString(hasSelection ? R.string.deselect_all : R.string.select_all));
     }
     AccessibilityManager accessibilityManager =
         (AccessibilityManager) requireContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
@@ -1530,7 +1535,7 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.adapter != null) {
       if (this.adapter.getSelectableItemCount() == 0) {
         Toast.makeText(requireContext(), R.string.no_items_to_select, Toast.LENGTH_SHORT).show();
-      } else if (this.adapter.areAllFilesSelected()) {
+      } else if (!this.adapter.getSelectedFiles().isEmpty()) {
         this.adapter.clearSelection();
       } else {
         this.adapter.selectAll();

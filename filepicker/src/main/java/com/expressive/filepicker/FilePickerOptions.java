@@ -16,6 +16,9 @@ public class FilePickerOptions implements Serializable {
   private boolean showCreateFolderButton = false;
   private boolean showFolderInfo = true;
   private boolean showActionBar = true;
+  private boolean searchEnabled = true;
+  private boolean foldersFirst = true;
+  private boolean showHiddenFiles = true;
   private LayoutStyle layoutStyle = LayoutStyle.LIST;
   private boolean rememberLastDirectory = false;
   private boolean persistPreferences = false;
@@ -146,6 +149,30 @@ public class FilePickerOptions implements Serializable {
     this.showActionBar = showActionBar;
   }
 
+  public boolean isSearchEnabled() {
+    return this.searchEnabled;
+  }
+
+  public void setSearchEnabled(boolean searchEnabled) {
+    this.searchEnabled = searchEnabled;
+  }
+
+  public boolean isFoldersFirst() {
+    return this.foldersFirst;
+  }
+
+  public void setFoldersFirst(boolean foldersFirst) {
+    this.foldersFirst = foldersFirst;
+  }
+
+  public boolean isShowHiddenFiles() {
+    return this.showHiddenFiles;
+  }
+
+  public void setShowHiddenFiles(boolean showHiddenFiles) {
+    this.showHiddenFiles = showHiddenFiles;
+  }
+
   public String getInitialDirectory() {
     return this.initialDirectory;
   }
@@ -231,6 +258,21 @@ public class FilePickerOptions implements Serializable {
 
     public Builder showActionBar(boolean show) {
       this.options.setShowActionBar(show);
+      return this;
+    }
+
+    public Builder searchEnabled(boolean enabled) {
+      this.options.setSearchEnabled(enabled);
+      return this;
+    }
+
+    public Builder foldersFirst(boolean foldersFirst) {
+      this.options.setFoldersFirst(foldersFirst);
+      return this;
+    }
+
+    public Builder showHiddenFiles(boolean showHiddenFiles) {
+      this.options.setShowHiddenFiles(showHiddenFiles);
       return this;
     }
 
