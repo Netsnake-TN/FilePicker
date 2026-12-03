@@ -252,16 +252,26 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
   }
 
   public boolean shouldShowCheckbox(File file) {
+    boolean selectable;
     switch (this.options.getSelectionMode()) {
       case FOLDER:
-        return file.isDirectory();
+        selectable = file.isDirectory();
+        break;
       case FILE:
-        return !file.isDirectory();
+        selectable = !file.isDirectory();
+        break;
       case BOTH:
-        return true;
+        selectable = true;
+        break;
       default:
         return false;
     }
+    // In file mode the row itself selects, so a checkbox would only be shown for
+    // multi-selection. Folder and mixed modes still need a checkbox in single mode
+    // because tapping a folder row always navigates into it.
+    return selectable
+        && (this.options.isMultipleSelection()
+            || this.options.getSelectionMode() != FilePickerOptions.SelectionMode.FILE);
   }
 
   public void setSelectionModeActive(boolean active) {
@@ -384,6 +394,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
       }
       int defaultIconRes = FileTypeUtils.getFileTypeIcon(file);
       this.icon.setImageResource(defaultIconRes);
+      this.icon.setContentDescription(file.getName());
       this.icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
       int padding =
           (int) (FileAdapter.this.context.getResources().getDisplayMetrics().density * 22.0f);
@@ -428,6 +439,8 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         this.checkbox.setVisibility(showCheckbox ? 0 : 8);
         this.checkbox.setOnCheckedChangeListener(null);
         this.checkbox.setChecked(FileAdapter.this.selectedFiles.contains(file));
+
+        this.checkbox.setContentDescription(file.getName());
         if (showCheckbox) {
           this.checkbox.setOnClickListener(
               new View.OnClickListener() {
@@ -562,6 +575,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
         this.iconContainer.setCardBackgroundColor(FileAdapter.this.colorSecondaryContainer);
       }
       this.icon.setImageResource(defaultIconRes);
+      this.icon.setContentDescription(file.getName());
       this.icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
       this.icon.setPadding(0, 0, 0, 0);
       this.icon.clearColorFilter();
@@ -600,6 +614,8 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
       this.checkbox.setVisibility(showCheckbox ? 0 : 8);
       this.checkbox.setOnCheckedChangeListener(null);
       this.checkbox.setChecked(FileAdapter.this.selectedFiles.contains(file));
+
+      this.checkbox.setContentDescription(file.getName());
       boolean isSelected = FileAdapter.this.selectedFiles.contains(file);
       if (this.selectionIndicatorBackground != null) {
         if (isHighlighted) {
@@ -725,18 +741,16 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.FileViewHolder
     }
 
     private void handleItemClick(File file) {
-      if (FileAdapter.this.isSelectionModeActive) {
-        toggleSelection(file);
-      } else {
-        if (file.isDirectory()) {
-          if (FileAdapter.this.listener != null) {
-            FileAdapter.this.listener.onFolderClick(file);
-            return;
-          }
-          return;
+      // Folder rows always navigate, even while files are selected. Otherwise a
+      // file picker gets stuck: the matching toggleSelection() call rejects the
+      // folder and the user cannot reach files in another directory.
+      if (file.isDirectory()) {
+        if (FileAdapter.this.listener != null) {
+          FileAdapter.this.listener.onFolderClick(file);
         }
-        toggleSelection(file);
+        return;
       }
+      toggleSelection(file);
     }
 
     private void toggleSelection(File file) {

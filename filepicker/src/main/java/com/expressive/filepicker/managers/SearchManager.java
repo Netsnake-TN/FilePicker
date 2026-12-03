@@ -116,8 +116,9 @@ public class SearchManager {
   }
 
   void clearSearchAndClose(View v) {
+    // Only clear the query; closing search is a separate action so the user keeps
+    // their recursive-search preference while refining a query.
     this.searchEditText.setText("");
-    toggleSearch();
   }
 
   void notifyQueryChanged(CompoundButton buttonView, boolean isChecked) {
@@ -363,7 +364,6 @@ public class SearchManager {
     this.searchToolbar.setVisibility(View.GONE);
     this.searchQuery = "";
     this.searchEditText.setText("");
-    this.searchSubfoldersToggle.setChecked(false);
     if (this.searchListener != null) {
       this.searchListener.onSearchQueryChanged("", false);
     }

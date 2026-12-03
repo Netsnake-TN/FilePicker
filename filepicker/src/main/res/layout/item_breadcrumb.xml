@@ -26,7 +26,8 @@
         android:layout_width="@dimen/breadcrumb_arrow_size"
         android:layout_height="@dimen/breadcrumb_arrow_size"
         android:src="@drawable/breadcrumb_arrow"
-        android:contentDescription="@string/navigate_next"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
         android:alpha="0.5"
         android:autoMirrored="true"
         android:layout_marginHorizontal="2dp"/>

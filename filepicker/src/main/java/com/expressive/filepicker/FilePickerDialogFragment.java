@@ -94,6 +94,7 @@ public class FilePickerDialogFragment extends DialogFragment
   private Future<?> currentSearchFuture;
   private View emptyState;
   private ExecutorService executor;
+  private ExecutorService searchExecutor;
   private FloatingActionButton fabCreateFolder;
   private RecyclerView filesRecyclerView;
   private MaterialButton grantPermissionButton;
@@ -155,6 +156,7 @@ public class FilePickerDialogFragment extends DialogFragment
   }
 
   public FilePickerDialogFragment(FilePickerOptions options, FilePickerCallback callback) {
+    setRetainInstance(true);
     this.showingQuitConfirmation = false;
     this.searchQuery = "";
     this.allFiles = new CopyOnWriteArrayList();
@@ -169,6 +171,7 @@ public class FilePickerDialogFragment extends DialogFragment
           }
         };
     this.executor = Executors.newSingleThreadExecutor();
+    this.searchExecutor = Executors.newSingleThreadExecutor();
     this.mainHandler = new Handler(Looper.getMainLooper());
     this.currentDirFiles = new CopyOnWriteArrayList();
     this.undoStack = new Stack<>();
@@ -214,6 +217,7 @@ public class FilePickerDialogFragment extends DialogFragment
   public View onCreateView(
       LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
     this.executor = Executors.newSingleThreadExecutor();
+    this.searchExecutor = Executors.newSingleThreadExecutor();
     this.rootView = inflater.inflate(R.layout.file_picker, container, false);
     this.toolbar = (Toolbar) this.rootView.findViewById(R.id.toolbar);
     this.filesRecyclerView = (RecyclerView) this.rootView.findViewById(R.id.files);
@@ -345,7 +349,8 @@ public class FilePickerDialogFragment extends DialogFragment
                           R.string.error_cannot_access_directory,
                           Toast.LENGTH_SHORT)
                       .show();
-                  return;
+                  FilePickerDialogFragment.this.lockedDirectory =
+                      FilePickerDialogFragment.this.currentDirectory;
                 }
               }
               FilePickerDialogFragment.this.directoryInitialized = true;
@@ -479,8 +484,12 @@ public class FilePickerDialogFragment extends DialogFragment
     }
     if (this.options.isLockToInitialDirectory()) {
       String configured = this.options.getInitialDirectory();
-      if (configured != null && !configured.trim().isEmpty()) {
-        this.lockedDirectory = new File(configured.trim());
+      File locked =
+          (configured == null || configured.trim().isEmpty())
+              ? this.currentDirectory
+              : new File(configured.trim());
+      if (locked.exists() && locked.isDirectory() && locked.canRead()) {
+        this.lockedDirectory = locked;
       } else {
         this.lockedDirectory = this.currentDirectory;
       }
@@ -489,6 +498,7 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.restoredSelection != null && !this.restoredSelection.isEmpty()) {
       this.adapter.setSelectedFiles(this.restoredSelection);
       this.restoredSelection = null;
+      updateSelectButtonText();
     }
     this.filesRecyclerView.setAdapter(this.adapter);
     this.filesRecyclerView.setOnKeyListener(
@@ -652,7 +662,7 @@ public class FilePickerDialogFragment extends DialogFragment
         return true;
       }
       if (keyCode == 34 && event.isCtrlPressed()) {
-        if (this.options.isSearchEnabled()) {
+        if (this.options.isSearchEnabled() && this.options.isShowActionBar()) {
           toggleSearch();
         }
         return true;
@@ -683,6 +693,11 @@ public class FilePickerDialogFragment extends DialogFragment
   public void onFolderClick(File folder) {
     if (!folder.canRead()) {
       Toast.makeText(requireContext(), R.string.error_cannot_read_directory, Toast.LENGTH_SHORT)
+          .show();
+      return;
+    }
+    if (!isPathAllowed(folder)) {
+      Toast.makeText(requireContext(), R.string.error_cannot_access_directory, Toast.LENGTH_SHORT)
           .show();
       return;
     }
@@ -804,6 +819,10 @@ public class FilePickerDialogFragment extends DialogFragment
     }
     this.executor.shutdownNow();
     this.executor = null;
+    if (this.searchExecutor != null) {
+      this.searchExecutor.shutdownNow();
+      this.searchExecutor = null;
+    }
     if (this.options.isRememberLastDirectory() && this.currentDirectory != null) {
       this.sharedPreferences
           .edit()
@@ -1190,6 +1209,14 @@ public class FilePickerDialogFragment extends DialogFragment
       stopRefreshing();
       this.filesRecyclerView.setVisibility(View.GONE);
       this.emptyState.setVisibility(View.VISIBLE);
+      ImageView emptyIcon = (ImageView) this.emptyState.findViewById(R.id.empty_state_icon);
+      TextView emptyMessage = (TextView) this.emptyState.findViewById(R.id.empty_state_message);
+      if (emptyIcon != null) {
+        emptyIcon.setImageResource(R.drawable.outline_folder_24);
+      }
+      if (emptyMessage != null) {
+        emptyMessage.setText(R.string.error_cannot_access_directory);
+      }
       Toast.makeText(getContext(), R.string.error_cannot_access_directory, Toast.LENGTH_SHORT)
           .show();
     }
@@ -1283,7 +1310,7 @@ public class FilePickerDialogFragment extends DialogFragment
       return;
     }
     this.searchManager.filterFiles(
-        this.currentDirectory, this.currentDirFiles, this.executor, this.mainHandler);
+        this.currentDirectory, this.currentDirFiles, this.searchExecutor, this.mainHandler);
   }
 
   private void stopRefreshing() {
@@ -1565,6 +1592,12 @@ public class FilePickerDialogFragment extends DialogFragment
     savePersistedPreferences();
     List<File> savedSelection =
         this.adapter != null ? this.adapter.getSelectedFiles() : new ArrayList<File>();
+    int firstVisiblePosition = 0;
+    if (this.filesRecyclerView.getLayoutManager() instanceof LinearLayoutManager) {
+      firstVisiblePosition =
+          ((LinearLayoutManager) this.filesRecyclerView.getLayoutManager())
+              .findFirstVisibleItemPosition();
+    }
     boolean wasSearching = !this.searchQuery.isEmpty();
     FileAdapter newAdapter = new FileAdapter(context, this.options, this);
     if (this.filesRecyclerView == null) {
@@ -1580,6 +1613,9 @@ public class FilePickerDialogFragment extends DialogFragment
     }
     this.adapter.setSelectedFiles(savedSelection);
     applyLayoutStyle();
+    if (firstVisiblePosition > 0) {
+      this.filesRecyclerView.scrollToPosition(firstVisiblePosition);
+    }
   }
 
   private void applyLayoutStyle() {
@@ -1640,9 +1676,9 @@ public class FilePickerDialogFragment extends DialogFragment
     if (!hasPermission && this.searchManager != null && this.searchManager.isSearchVisible()) {
       this.searchManager.hideSearch();
     }
-    View bottomContainer = this.rootView.findViewById(R.id.bottom_container);
-    if (bottomContainer != null) {
-      bottomContainer.setVisibility(hasPermission ? 0 : 8);
+    View actionBarContainer = this.rootView.findViewById(R.id.action_bar_container);
+    if (actionBarContainer != null) {
+      actionBarContainer.setVisibility(hasPermission ? 0 : 8);
     }
     if (this.emptyState != null && !hasPermission) {
       this.emptyState.setVisibility(View.GONE);

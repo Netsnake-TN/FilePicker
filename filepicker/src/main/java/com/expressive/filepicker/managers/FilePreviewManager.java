@@ -77,7 +77,7 @@ public class FilePreviewManager {
     if (!FileTypeUtils.isPreviewable(file)) {
       return;
     }
-    String key = file.getAbsolutePath();
+    String key = file.getAbsolutePath() + ":" + file.lastModified();
     Bitmap bitmap = getBitmapFromMemCache(key);
     if (bitmap != null) {
       imageView.setImageBitmap(bitmap);
@@ -130,7 +130,7 @@ public class FilePreviewManager {
   }
 
   public boolean isCacheValid(File file) {
-    String key = file.getAbsolutePath();
+    String key = file.getAbsolutePath() + ":" + file.lastModified();
     Bitmap cachedBitmap = this.memoryCache.get(key);
     return cachedBitmap != null && file.exists();
   }
@@ -144,7 +144,7 @@ public class FilePreviewManager {
     PreviewTask(File file, ImageView imageView) {
       this.file = file;
       this.imageViewReference = new WeakReference<>(imageView);
-      this.fileKey = file.getAbsolutePath();
+      this.fileKey = file.getAbsolutePath() + ":" + file.lastModified();
     }
 
     public void cancel() {
@@ -199,6 +199,36 @@ public class FilePreviewManager {
       return null;
     }
 
+    private Bitmap applyExifRotation(File file, Bitmap bitmap) {
+      try {
+        android.media.ExifInterface exif = new android.media.ExifInterface(file.getAbsolutePath());
+        int orientation =
+            exif.getAttributeInt(
+                android.media.ExifInterface.TAG_ORIENTATION,
+                android.media.ExifInterface.ORIENTATION_NORMAL);
+        android.graphics.Matrix matrix = new android.graphics.Matrix();
+        switch (orientation) {
+          case android.media.ExifInterface.ORIENTATION_ROTATE_90:
+            matrix.postRotate(90);
+            break;
+          case android.media.ExifInterface.ORIENTATION_ROTATE_180:
+            matrix.postRotate(180);
+            break;
+          case android.media.ExifInterface.ORIENTATION_ROTATE_270:
+            matrix.postRotate(270);
+            break;
+          default:
+            return bitmap;
+        }
+        Bitmap rotated =
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+        bitmap.recycle();
+        return rotated;
+      } catch (Exception e) {
+        return bitmap;
+      }
+    }
+
     private Bitmap loadImagePreview(File file) {
       try {
         BitmapFactory.Options options = new BitmapFactory.Options();
@@ -223,6 +253,7 @@ public class FilePreviewManager {
             }
           }
           if (bitmap != null) {
+            bitmap = applyExifRotation(file, bitmap);
             return ThumbnailUtils.extractThumbnail(
                 bitmap,
                 ItemTouchHelper.Callback.DEFAULT_DRAG_ANIMATION_DURATION,

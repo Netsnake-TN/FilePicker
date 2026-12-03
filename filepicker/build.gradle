@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.github.Netsnake-TN"
-version = "1.0.1"
+version = "1.0.2"
 
 android {
     namespace "com.expressive.filepicker"
@@ -35,7 +35,7 @@ afterEvaluate {
                 from components.release
                 groupId = "com.github.Netsnake-TN"
                 artifactId = "FilePicker"
-                version = "1.0.1"
+                version = "1.0.2"
             }
         }
     }
