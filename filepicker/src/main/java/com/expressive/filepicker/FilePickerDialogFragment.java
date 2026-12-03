@@ -225,6 +225,16 @@ public class FilePickerDialogFragment extends DialogFragment
         new RecyclerView.OnScrollListener() {
           @Override
           public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+            if (dy > 0
+                && FilePickerDialogFragment.this.searchManager != null
+                && FilePickerDialogFragment.this.searchManager.isSearchVisible()
+                && getContext() != null) {
+              InputMethodManager imm =
+                  (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+              if (imm != null) {
+                imm.hideSoftInputFromWindow(recyclerView.getWindowToken(), 0);
+              }
+            }
             if (FilePickerDialogFragment.this.fabCreateFolder == null) {
               return;
             }
@@ -325,6 +335,23 @@ public class FilePickerDialogFragment extends DialogFragment
             FilePickerDialogFragment.this.updateVisibility(results);
           }
         });
+    final View searchHandle = this.rootView.findViewById(R.id.search_options_handle);
+    final ImageView searchArrow = (ImageView) this.rootView.findViewById(R.id.search_options_arrow);
+    final View searchOptionsPanel = this.rootView.findViewById(R.id.search_options_panel);
+    if (searchHandle != null && searchOptionsPanel != null && searchArrow != null) {
+      searchHandle.setOnClickListener(
+          new View.OnClickListener() {
+            @Override
+            public final void onClick(View v) {
+              boolean expand = searchOptionsPanel.getVisibility() != View.VISIBLE;
+              searchOptionsPanel.setVisibility(expand ? View.VISIBLE : View.GONE);
+              searchArrow.setImageResource(
+                  expand
+                      ? R.drawable.rounded_keyboard_arrow_up_24
+                      : R.drawable.rounded_keyboard_arrow_down_24);
+            }
+          });
+    }
     this.permissionManager = new PermissionManager(this);
     this.permissionManager.setPermissionCallback(
         new PermissionManager.PermissionCallback() {

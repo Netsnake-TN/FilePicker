@@ -39,7 +39,7 @@ Add the dependency:
 
 ```gradle
 dependencies {
-    implementation "com.github.Netsnake-TN:FilePicker:1.0.2"
+    implementation "com.github.Netsnake-TN:FilePicker:1.0.3"
 }
 ```
 
