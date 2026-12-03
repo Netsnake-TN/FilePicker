@@ -4,17 +4,21 @@ A Material 3 Expressive file and folder picker for Android, built as a standalon
 [Sketchware Pro](https://github.com/Sketchware-Pro/Sketchware-Pro).
 
 The library provides a ready-to-use `DialogFragment` with expressive theming, breadcrumbs, search,
-sorting, list/grid layouts, file previews, and a configurable `FilePickerOptions` builder. The
-repository also contains a sample app (`:sample`) and the publishable library module (`:filepicker`).
+sorting, list/grid layouts, file previews, and a configurable `FilePickerOptions` builder. It is
+designed for fast browsing of large directories and integrates with Sketchware Pro's project
+backups (`.swb` files get their own thumbnail). The repository also contains a sample app
+(`:sample`) and the publishable library module (`:filepicker`).
 
 ## Features
 
 - File, folder, or mixed selection with single and multiple modes
+- Select-all action that switches to "Deselect All" as soon as anything is selected
 - List and grid layouts with expressive Material 3 buttons and icons
-- Search, including optional recursive search
-- Sorting by name, size, and modification date
-- Breadcrumb navigation and home-directory boundary
-- File icons, image/video previews, and archive icon fallback
+- Search, including optional recursive search, which can be disabled entirely
+- Sorting by name, size, and modification date, with folders-first or files-first ordering
+- Optional display of hidden files
+- Breadcrumb navigation and a home-directory boundary
+- File icons, image/video previews, archive icon fallback, and `.swb` backup thumbnails
 - Dynamic Colors / Material 3 Expressive themes
 - Expressive pull-to-refresh
 - Optional persistence of last directory, layout, and sort order
@@ -35,7 +39,7 @@ Add the dependency:
 
 ```gradle
 dependencies {
-    implementation "com.github.Netsnake-TN:FilePicker:1.0.0"
+    implementation "com.github.Netsnake-TN:FilePicker:1.0.1"
 }
 ```
 
@@ -75,10 +79,40 @@ getSupportFragmentManager().setFragmentResultListener(
         });
 ```
 
+### Options
+
+All options are available on `FilePickerOptions.Builder`:
+
+| Builder method | Default | Description |
+| --- | --- | --- |
+| `selectionMode(...)` | `FILE` | `FILE`, `FOLDER`, or `BOTH` |
+| `extensions(...)` | none | Filter by file extension |
+| `multipleSelection(boolean)` | `false` | Allow selecting more than one item |
+| `title(String)` | — | Dialog title |
+| `initialDirectory(String)` | external storage | Where the picker opens |
+| `lockToInitialDirectory(boolean)` | `false` | Prevent navigating above the initial directory |
+| `layoutStyle(...)` | `LIST` | `LIST` or `GRID` |
+| `sortBy(...)` | `NAME_ASC` | `NAME_*`, `SIZE_*`, `DATE_MODIFIED_*` |
+| `showSortOption(boolean)` | `true` | Show the sort control |
+| `foldersFirst(boolean)` | `true` | Show directories before files |
+| `showHiddenFiles(boolean)` | `true` | Include dot-files and dot-folders |
+| `searchEnabled(boolean)` | `true` | Show the search button and allow search shortcuts |
+| `showActionBar(boolean)` | `true` | Show the action bar with selection/sort/layout controls |
+| `showFolderInfo(boolean)` | `true` | Show folder contents information |
+| `showCreateFolderButton(boolean)` | `false` | Allow creating folders |
+| `rememberLastDirectory(boolean)` | `false` | Reopen the last visited directory |
+| `persistPreferences(boolean)` | `false` | Save layout, sort, and other choices between sessions |
+
+### Callbacks
+
+`FilePickerCallback` provides `onFileSelected(File)`, `onFilesSelected(List<File>)`,
+`onFileSelectionCancelled()`, and `onPickerCancelled()`.
+
 ### Permissions
 
 The host app is responsible for storage permissions. On Android 11+ (API 30+), apps that need
-broad filesystem access should handle `MANAGE_EXTERNAL_STORAGE`.
+broad filesystem access should handle `MANAGE_EXTERNAL_STORAGE`. The library requests legacy
+`READ_EXTERNAL_STORAGE` where applicable and provides a permission rationale in the dialog.
 
 ## Modules
 

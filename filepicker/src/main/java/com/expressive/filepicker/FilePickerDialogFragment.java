@@ -698,15 +698,7 @@ public class FilePickerDialogFragment extends DialogFragment
     String announcement;
     updateSelectButtonText();
     updateActionButtonVisibility();
-    if (this.options.isMultipleSelection()
-        && this.actionSelectAll != null
-        && this.adapter != null) {
-      boolean hasSelection = !this.adapter.getSelectedFiles().isEmpty();
-      this.actionSelectAll.setIconResource(
-          hasSelection ? R.drawable.rounded_select_24 : R.drawable.rounded_select_all_24);
-      this.actionSelectAll.setContentDescription(
-          getString(hasSelection ? R.string.deselect_all : R.string.select_all));
-    }
+    updateSelectAllButton();
     AccessibilityManager accessibilityManager =
         (AccessibilityManager) requireContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
     if (accessibilityManager != null && accessibilityManager.isEnabled()) {
@@ -1495,6 +1487,7 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.actionSelectAll != null) {
       if (this.options.isMultipleSelection() && hasPermission) {
         this.actionSelectAll.setVisibility(View.VISIBLE);
+        updateSelectAllButton();
       } else {
         this.actionSelectAll.setVisibility(View.GONE);
       }
@@ -1529,6 +1522,19 @@ public class FilePickerDialogFragment extends DialogFragment
       return;
     }
     this.fabCreateFolder.hide();
+  }
+
+  private void updateSelectAllButton() {
+    if (this.actionSelectAll == null
+        || this.adapter == null
+        || !this.options.isMultipleSelection()) {
+      return;
+    }
+    boolean hasSelection = !this.adapter.getSelectedFiles().isEmpty();
+    this.actionSelectAll.setIconResource(
+        hasSelection ? R.drawable.rounded_deselect_all_24 : R.drawable.rounded_select_all_24);
+    this.actionSelectAll.setContentDescription(
+        getString(hasSelection ? R.string.deselect_all : R.string.select_all));
   }
 
   private void toggleSelectAll() {
