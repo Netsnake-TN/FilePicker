@@ -64,6 +64,7 @@ import java.util.concurrent.Future;
 public class FilePickerDialogFragment extends DialogFragment
     implements FileAdapter.OnFileClickListener {
   private static final int ANIMATION_DURATION_MS = 200;
+  private static final int FAB_LIST_BOTTOM_PADDING_DP = 88;
   private static final String ARG_OPTIONS = "file_picker_options";
   public static final String RESULT_REQUEST_KEY = "file_picker_result";
   private static final String RESULT_PATHS = "paths";
@@ -1569,6 +1570,7 @@ public class FilePickerDialogFragment extends DialogFragment
       return;
     }
     this.fabCreateFolder.show();
+    setListBottomPadding(FAB_LIST_BOTTOM_PADDING_DP);
   }
 
   public void hideFab() {
@@ -1576,6 +1578,23 @@ public class FilePickerDialogFragment extends DialogFragment
       return;
     }
     this.fabCreateFolder.hide();
+    setListBottomPadding(0);
+  }
+
+  private void setListBottomPadding(int paddingDp) {
+    if (this.filesRecyclerView == null || getContext() == null) {
+      return;
+    }
+    int paddingPx =
+        paddingDp > 0
+            ? (int) (paddingDp * getContext().getResources().getDisplayMetrics().density + 0.5f)
+            : 0;
+    this.filesRecyclerView.setPadding(
+        this.filesRecyclerView.getPaddingLeft(),
+        this.filesRecyclerView.getPaddingTop(),
+        this.filesRecyclerView.getPaddingRight(),
+        paddingPx);
+    this.filesRecyclerView.setClipToPadding(paddingPx > 0);
   }
 
   private void updateSelectAllButton() {
