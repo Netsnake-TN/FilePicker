@@ -1,6 +1,7 @@
 package com.expressive.filepicker.managers;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -11,10 +12,12 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import androidx.appcompat.widget.Toolbar;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.graphics.drawable.DrawableCompat;
 import com.expressive.filepicker.FilePickerOptions;
 import com.expressive.filepicker.R;
 import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import java.io.File;
@@ -35,7 +38,7 @@ public class SearchManager {
   private OnSearchListener searchListener;
   private String searchQuery = "";
   private final MaterialCheckBox searchSubfoldersToggle;
-  private final Toolbar searchToolbar;
+  private final View searchToolbar;
   private int filterOperationId;
   private final SortManager sortManager;
 
@@ -53,7 +56,7 @@ public class SearchManager {
       Context context,
       FilePickerOptions options,
       SortManager sortManager,
-      Toolbar searchToolbar,
+      View searchToolbar,
       TextInputEditText searchEditText,
       TextInputLayout searchLayout,
       MaterialCheckBox searchSubfoldersToggle,
@@ -74,20 +77,15 @@ public class SearchManager {
     if (!this.isSearchVisible) {
       this.searchToolbar.setVisibility(View.GONE);
     }
-    this.searchLayout.setEndIconOnClickListener(
-        new View.OnClickListener() {
-          @Override
-          public final void onClick(View view) {
-            clearSearchAndClose(view);
-          }
-        });
     this.searchSubfoldersToggle.setOnCheckedChangeListener(
         new CompoundButton.OnCheckedChangeListener() {
           @Override
           public final void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            updateScopeChip(isChecked);
             notifyQueryChanged(buttonView, isChecked);
           }
         });
+    updateScopeChip(this.searchSubfoldersToggle.isChecked());
     this.searchEditText.addTextChangedListener(
         new TextWatcher() {
           @Override
@@ -115,10 +113,25 @@ public class SearchManager {
         });
   }
 
-  void clearSearchAndClose(View v) {
-    // Only clear the query; closing search is a separate action so the user keeps
-    // their recursive-search preference while refining a query.
-    this.searchEditText.setText("");
+  private void updateScopeChip(boolean isChecked) {
+    this.searchSubfoldersToggle.setText(
+        isChecked ? R.string.search_scope_subfolders : R.string.search_scope_here);
+    int colorAttr =
+        isChecked
+            ? com.google.android.material.R.attr.colorOnPrimaryContainer
+            : com.google.android.material.R.attr.colorOnSurfaceVariant;
+    int color = MaterialColors.getColor(this.searchSubfoldersToggle, colorAttr);
+    this.searchSubfoldersToggle.setTextColor(color);
+    Drawable icon =
+        AppCompatResources.getDrawable(
+            this.context,
+            isChecked ? R.drawable.folder_data_24dp : R.drawable.outline_folder_24);
+    if (icon != null) {
+      icon = DrawableCompat.wrap(icon).mutate();
+      DrawableCompat.setTint(icon, color);
+    }
+    this.searchSubfoldersToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        icon, null, null, null);
   }
 
   void notifyQueryChanged(CompoundButton buttonView, boolean isChecked) {
@@ -294,7 +307,7 @@ public class SearchManager {
     }
     this.isSearchVisible = true;
     this.searchToolbar.setAlpha(0.0f);
-    this.searchToolbar.setTranslationY(-100.0f);
+    this.searchToolbar.setTranslationY(100.0f);
     this.searchToolbar.setVisibility(View.VISIBLE);
     this.searchToolbar.post(
         new Runnable() {
@@ -344,7 +357,7 @@ public class SearchManager {
       this.searchToolbar
           .animate()
           .alpha(0.0f)
-          .translationY(-this.searchToolbar.getHeight())
+          .translationY(this.searchToolbar.getHeight())
           .setDuration(200L)
           .withEndAction(
               new Runnable() {

@@ -2,7 +2,8 @@
 <resources><style name="Theme.FilePicker.Dialog" parent="@style/ThemeOverlay.Material3Expressive.Dialog">
         <item name="android:windowBackground">?attr/colorSurface</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
         <item name="android:navigationBarColor">?attr/colorSurface</item>
         <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
         <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>

@@ -47,6 +47,8 @@
     <string name="search">Search</string>
     <string name="search_files">Search files</string>
     <string name="search_subfolders">Search subfolders</string>
+    <string name="search_scope_here">Here</string>
+    <string name="search_scope_subfolders">Subfolders</string>
     <string name="select_action">Select</string>
     <string name="select_all">Select All</string>
     <string name="deselect_all">Deselect All</string>
