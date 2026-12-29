@@ -39,7 +39,7 @@ Add the dependency:
 
 ```gradle
 dependencies {
-    implementation "com.github.Netsnake-TN:FilePicker:1.0.3"
+    implementation "com.github.Netsnake-TN:FilePicker:1.0.4"
 }
 ```
 
@@ -86,7 +86,7 @@ All options are available on `FilePickerOptions.Builder`:
 | Builder method | Default | Description |
 | --- | --- | --- |
 | `selectionMode(...)` | `FILE` | `FILE`, `FOLDER`, or `BOTH` |
-| `extensions(...)` | none | Filter by file extension |
+| `extensions(...)` | none | Filter by file extension (leading dots are normalized away) |
 | `multipleSelection(boolean)` | `false` | Allow selecting more than one item |
 | `title(String)` | — | Dialog title |
 | `initialDirectory(String)` | external storage | Where the picker opens |
@@ -100,8 +100,9 @@ All options are available on `FilePickerOptions.Builder`:
 | `showActionBar(boolean)` | `true` | Show the action bar with selection/sort/layout controls |
 | `showFolderInfo(boolean)` | `true` | Show folder contents information |
 | `showCreateFolderButton(boolean)` | `false` | Allow creating folders |
-| `rememberLastDirectory(boolean)` | `false` | Reopen the last visited directory |
-| `persistPreferences(boolean)` | `false` | Save layout, sort, and other choices between sessions |
+| `rememberLastDirectory(boolean)` | `false` | Reopen the last visited directory (per `preferenceKey`; skipped when `initialDirectory` is set) |
+| `persistPreferences(boolean)` | `false` | Save layout and sort choices made inside the picker between sessions |
+| `preferenceKey(String)` | — | Namespace the remembered last directory for this picker |
 
 ### Callbacks
 
