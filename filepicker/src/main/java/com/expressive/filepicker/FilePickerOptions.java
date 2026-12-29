@@ -23,6 +23,7 @@ public class FilePickerOptions implements Serializable {
   private boolean rememberLastDirectory = false;
   private boolean persistPreferences = false;
   private boolean lockToInitialDirectory = false;
+  private String preferenceKey;
 
   public enum LayoutStyle {
     LIST,
@@ -64,11 +65,14 @@ public class FilePickerOptions implements Serializable {
         if (ext == null || ext.trim().isEmpty()) {
           throw new IllegalArgumentException("Extension cannot be null or empty");
         }
-        String trimmed = ext.trim().toLowerCase();
-        if (!isValidExtension(trimmed)) {
+        String normalized = ext.trim().toLowerCase();
+        if (normalized.startsWith(".")) {
+          normalized = normalized.substring(1);
+        }
+        if (!isValidExtension(normalized)) {
           throw new IllegalArgumentException("Invalid extension: " + ext);
         }
-        sanitized[i] = trimmed;
+        sanitized[i] = normalized;
       }
       this.extensions = sanitized;
       return;
@@ -77,9 +81,6 @@ public class FilePickerOptions implements Serializable {
   }
 
   private boolean isValidExtension(String extension) {
-    if (extension.startsWith(".")) {
-      extension = extension.substring(1);
-    }
     return EXTENSION_PATTERN.matcher(extension).matches();
   }
 
@@ -213,6 +214,18 @@ public class FilePickerOptions implements Serializable {
     this.lockToInitialDirectory = lockToInitialDirectory;
   }
 
+  public String getPreferenceKey() {
+    return this.preferenceKey;
+  }
+
+  public void setPreferenceKey(String preferenceKey) {
+    if (preferenceKey != null && preferenceKey.trim().isEmpty()) {
+      this.preferenceKey = null;
+      return;
+    }
+    this.preferenceKey = preferenceKey != null ? preferenceKey.trim() : null;
+  }
+
   public static class Builder {
     private final FilePickerOptions options = new FilePickerOptions();
 
@@ -298,6 +311,11 @@ public class FilePickerOptions implements Serializable {
 
     public Builder lockToInitialDirectory(boolean lock) {
       this.options.setLockToInitialDirectory(lock);
+      return this;
+    }
+
+    public Builder preferenceKey(String key) {
+      this.options.setPreferenceKey(key);
       return this;
     }
 

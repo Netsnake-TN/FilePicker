@@ -27,6 +27,7 @@ public class FilePickerOptionsTest {
             .persistPreferences(true)
             .lockToInitialDirectory(true)
             .initialDirectory("/sdcard/DCIM")
+            .preferenceKey("  backup-restore  ")
             .build();
 
     assertEquals("Pick images", options.getTitle());
@@ -43,6 +44,7 @@ public class FilePickerOptionsTest {
     assertTrue(options.isPersistPreferences());
     assertTrue(options.isLockToInitialDirectory());
     assertEquals("/sdcard/DCIM", options.getInitialDirectory());
+    assertEquals("backup-restore", options.getPreferenceKey());
   }
 
   @Test(expected = IllegalArgumentException.class)
@@ -53,6 +55,23 @@ public class FilePickerOptionsTest {
   @Test(expected = IllegalArgumentException.class)
   public void builderRejectsInvalidExtension() {
     new FilePickerOptions.Builder().extensions("bad!").build();
+  }
+
+  @Test
+  public void extensionsAreNormalizedWithoutLeadingDots() {
+    FilePickerOptions options = new FilePickerOptions.Builder().extensions(".JPG", " png ").build();
+    assertArrayEquals(new String[] {"jpg", "png"}, options.getExtensions());
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void setExtensionsRejectsOnlyDot() {
+    new FilePickerOptions().setExtensions(new String[] {"."});
+  }
+
+  @Test
+  public void preferenceKeyTreatsBlankAsNull() {
+    FilePickerOptions options = new FilePickerOptions.Builder().preferenceKey("   ").build();
+    assertTrue(options.getPreferenceKey() == null);
   }
 
   @Test

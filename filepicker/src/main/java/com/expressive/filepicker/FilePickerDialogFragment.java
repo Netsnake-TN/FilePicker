@@ -11,9 +11,7 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
-import android.view.GestureDetector;
 import android.view.KeyEvent;
-import android.view.MotionEvent;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -28,7 +26,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -42,7 +39,6 @@ import com.expressive.filepicker.managers.PermissionManager;
 import com.expressive.filepicker.managers.SearchManager;
 import com.expressive.filepicker.managers.SortManager;
 import com.expressive.refresh.ExpressivePullToRefresh;
-import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -70,7 +66,6 @@ public class FilePickerDialogFragment extends DialogFragment
   private static final String RESULT_CANCELLED = "cancelled";
   private static final int GRID_ITEM_MIN_DP_LANDSCAPE = 130;
   private static final int GRID_ITEM_MIN_DP_PORTRAIT = 110;
-  private static final String KEY_LAST_DIRECTORY = "last_directory";
   private static final String KEY_LAYOUT_STYLE = "layout_style";
   private static final String KEY_SORT_BY = "sort_by";
   private static final int MAX_GRID_SPAN = 10;
@@ -137,6 +132,13 @@ public class FilePickerDialogFragment extends DialogFragment
 
   public static SharedPreferences getSharedPreferences(Context context) {
     return context.getSharedPreferences(PREFS_NAME, 0);
+  }
+
+  public static void clearPersistedPreferences(Context context) {
+    if (context == null) {
+      return;
+    }
+    getSharedPreferences(context).edit().remove(KEY_LAYOUT_STYLE).remove(KEY_SORT_BY).apply();
   }
 
   public FilePickerDialogFragment() {
@@ -270,7 +272,6 @@ public class FilePickerDialogFragment extends DialogFragment
           });
     }
     MaterialButton selectButton = (MaterialButton) this.rootView.findViewById(R.id.select);
-    MaterialButton cancelButton = (MaterialButton) this.rootView.findViewById(R.id.cancel);
     this.actionSelectAll = (MaterialButton) this.rootView.findViewById(R.id.action_select_all);
     this.fabCreateFolder =
         (FloatingActionButton) this.rootView.findViewById(R.id.fab_create_folder);
@@ -278,7 +279,6 @@ public class FilePickerDialogFragment extends DialogFragment
     this.actionSort = (MaterialButton) this.rootView.findViewById(R.id.action_sort);
     this.actionLayout = (MaterialButton) this.rootView.findViewById(R.id.action_layout);
     this.searchBarAnchor = this.rootView.findViewById(R.id.search_bar_anchor);
-    attachSwipeDownToDismiss(this.searchBarAnchor);
     this.breadcrumbHome = (MaterialButton) this.rootView.findViewById(R.id.breadcrumb_home);
     this.permissionState = this.rootView.findViewById(R.id.permission_state);
     this.grantPermissionButton =
@@ -316,16 +316,7 @@ public class FilePickerDialogFragment extends DialogFragment
             if (bottomContainer != null) {
               bottomContainer.setVisibility(hasPermission ? View.VISIBLE : View.GONE);
             }
-            View actionBarScroll =
-                FilePickerDialogFragment.this.rootView.findViewById(R.id.action_bar_scroll);
-            if (actionBarScroll != null) {
-              actionBarScroll.setVisibility(visible ? View.GONE : View.VISIBLE);
-            }
-            View actionBarDivider =
-                FilePickerDialogFragment.this.rootView.findViewById(R.id.action_bar_divider);
-            if (actionBarDivider != null) {
-              actionBarDivider.setVisibility(visible ? View.GONE : View.VISIBLE);
-            }
+            FilePickerDialogFragment.this.updateActionBarVisibility();
             FilePickerDialogFragment.this.updateSelectButtonText();
             FilePickerDialogFragment.this.updateActionButtonVisibility();
             if (FilePickerDialogFragment.this.pullToRefresh != null) {
@@ -351,6 +342,7 @@ public class FilePickerDialogFragment extends DialogFragment
               FilePickerDialogFragment.this.adapter.setSearchState(!query.isEmpty(), query);
               FilePickerDialogFragment.this.adapter.setFiles(root, results, false);
             }
+            FilePickerDialogFragment.this.updateSelectAllButton();
             FilePickerDialogFragment.this.progressBar.setVisibility(View.GONE);
             FilePickerDialogFragment.this.updateVisibility(results);
           }
@@ -422,13 +414,18 @@ public class FilePickerDialogFragment extends DialogFragment
             return handleCloseMenuItem(menuItem);
           }
         });
-    cancelButton.setOnClickListener(
-        new View.OnClickListener() {
-          @Override
-          public final void onClick(View view) {
-            handleQuitRequest(view);
-          }
-        });
+    View searchCloseButton = this.rootView.findViewById(R.id.search_close);
+    if (searchCloseButton != null) {
+      searchCloseButton.setOnClickListener(
+          new View.OnClickListener() {
+            @Override
+            public final void onClick(View view) {
+              if (FilePickerDialogFragment.this.searchManager != null) {
+                FilePickerDialogFragment.this.searchManager.hideSearch();
+              }
+            }
+          });
+    }
     updateActionButtonVisibility();
     if (!this.options.isShowSortOption()) {
       this.actionSort.setVisibility(View.GONE);
@@ -528,8 +525,8 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.restoredSelection != null && !this.restoredSelection.isEmpty()) {
       this.adapter.setSelectedFiles(this.restoredSelection);
       this.restoredSelection = null;
-      updateSelectButtonText();
     }
+    updateSelectButtonText();
     this.filesRecyclerView.setAdapter(this.adapter);
     this.filesRecyclerView.setOnKeyListener(
         new View.OnKeyListener() {
@@ -553,10 +550,7 @@ public class FilePickerDialogFragment extends DialogFragment
     this.breadcrumbsRecyclerView.setAdapter(this.breadcrumbAdapter);
     applyLayoutStyle();
     updateActionButtonVisibility();
-    View actionBarContainer = this.rootView.findViewById(R.id.action_bar_container);
-    if (actionBarContainer != null && !this.options.isShowActionBar()) {
-      actionBarContainer.setVisibility(View.GONE);
-    }
+    updateActionBarVisibility();
     if (this.actionSearch != null && !this.options.isSearchEnabled()) {
       this.actionSearch.setVisibility(View.GONE);
     }
@@ -593,19 +587,6 @@ public class FilePickerDialogFragment extends DialogFragment
       return true;
     }
     return false;
-  }
-
-  void handleQuitRequest(View v) {
-    List<File> selectedFiles =
-        this.adapter != null ? this.adapter.getSelectedFiles() : new ArrayList<File>();
-    if (!selectedFiles.isEmpty()) {
-      showQuitConfirmation();
-    } else {
-      deliverCancelled();
-      if (this.callback.onFileSelectionCancelled()) {
-        dismiss();
-      }
-    }
   }
 
   void handleSelectAll(View v) {
@@ -740,6 +721,11 @@ public class FilePickerDialogFragment extends DialogFragment
 
   @Override
   public void onSelectionChanged(int count) {
+    // The adapter can clear its selection while the fragment view is already torn
+    // down, so every UI touch below has to tolerate a null root view.
+    if (this.rootView == null || !isAdded()) {
+      return;
+    }
     String announcement;
     updateSelectButtonText();
     updateActionButtonVisibility();
@@ -831,10 +817,12 @@ public class FilePickerDialogFragment extends DialogFragment
       this.searchExecutor.shutdownNow();
       this.searchExecutor = null;
     }
-    if (this.options.isRememberLastDirectory() && this.currentDirectory != null) {
+    if (NavigationManager.canRememberDirectory(this.options) && this.currentDirectory != null) {
       this.sharedPreferences
           .edit()
-          .putString(KEY_LAST_DIRECTORY, this.currentDirectory.getAbsolutePath())
+          .putString(
+              NavigationManager.getLastDirectoryKey(this.options),
+              this.currentDirectory.getAbsolutePath())
           .apply();
     }
     savePersistedPreferences();
@@ -1123,8 +1111,11 @@ public class FilePickerDialogFragment extends DialogFragment
         return initialDir;
       }
     }
-    if (this.options.isRememberLastDirectory()
-        && (lastDir = this.sharedPreferences.getString(KEY_LAST_DIRECTORY, null)) != null
+    if (NavigationManager.canRememberDirectory(this.options)
+        && (lastDir =
+                this.sharedPreferences.getString(
+                    NavigationManager.getLastDirectoryKey(this.options), null))
+            != null
         && !lastDir.trim().isEmpty()) {
       File lastDirectory = new File(lastDir.trim());
       if (lastDirectory.exists() && lastDirectory.isDirectory() && lastDirectory.canRead()) {
@@ -1270,6 +1261,7 @@ public class FilePickerDialogFragment extends DialogFragment
     if (this.adapter != null) {
       this.adapter.setFiles(root, finalFiles, preserveScroll);
     }
+    updateSelectAllButton();
     this.progressBar.setVisibility(View.GONE);
     stopRefreshing();
     if (finalFiles.isEmpty()) {
@@ -1407,47 +1399,6 @@ public class FilePickerDialogFragment extends DialogFragment
     this.toolbar.setSubtitle(getString(R.string.sorted_by, sortText));
   }
 
-  private void attachSwipeDownToDismiss(View view) {
-    if (view == null || getContext() == null) {
-      return;
-    }
-    final float density = getContext().getResources().getDisplayMetrics().density;
-    final GestureDetector detector =
-        new GestureDetector(
-            getContext(),
-            new GestureDetector.SimpleOnGestureListener() {
-              @Override
-              public boolean onFling(
-                  MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                if (e1 == null || e2 == null) {
-                  return false;
-                }
-                float dy = e2.getY() - e1.getY();
-                float dx = Math.abs(e2.getX() - e1.getX());
-                if (dy > 40f * density && dy > dx && velocityY > 250f * density) {
-                  FilePickerDialogFragment.this.searchManager.hideSearch();
-                  return true;
-                }
-                return false;
-              }
-            });
-    attachSwipeDownListener(view, detector);
-  }
-
-  private void attachSwipeDownListener(View view, GestureDetector detector) {
-    view.setOnTouchListener(
-        (v, event) -> {
-          boolean handled = detector.onTouchEvent(event);
-          return event.getAction() == MotionEvent.ACTION_UP && handled;
-        });
-    if (view instanceof ViewGroup) {
-      ViewGroup group = (ViewGroup) view;
-      for (int i = 0; i < group.getChildCount(); i++) {
-        attachSwipeDownListener(group.getChildAt(i), detector);
-      }
-    }
-  }
-
   private void updateSelectButtonText() {
     MaterialButton selectButton;
     String baseText;
@@ -1481,6 +1432,7 @@ public class FilePickerDialogFragment extends DialogFragment
         baseText = baseText2 + " (" + count + ")";
       }
       selectButton.setText(baseText);
+      selectButton.setEnabled(count > 0);
     }
   }
 
@@ -1552,6 +1504,7 @@ public class FilePickerDialogFragment extends DialogFragment
       if (this.adapter != null) {
         this.adapter.setFiles(this.currentDirectory, this.lastSearchResults, false);
       }
+      updateSelectAllButton();
     } else {
       loadFiles(this.currentDirectory, true);
     }
@@ -1593,7 +1546,8 @@ public class FilePickerDialogFragment extends DialogFragment
     }
     this.fabCreateFolder.show();
     this.fabBottomPaddingPx =
-        (int) (FAB_LIST_BOTTOM_PADDING_DP * getContext().getResources().getDisplayMetrics().density);
+        (int)
+            (FAB_LIST_BOTTOM_PADDING_DP * getContext().getResources().getDisplayMetrics().density);
     updateListBottomPadding();
   }
 
@@ -1629,10 +1583,13 @@ public class FilePickerDialogFragment extends DialogFragment
       return;
     }
     boolean hasSelection = !this.adapter.getSelectedFiles().isEmpty();
+    boolean hasSelectableItems = this.adapter.getSelectableItemCount() > 0;
     this.actionSelectAll.setIconResource(
         hasSelection ? R.drawable.rounded_deselect_all_24 : R.drawable.rounded_select_all_24);
     this.actionSelectAll.setContentDescription(
         getString(hasSelection ? R.string.deselect_all : R.string.select_all));
+    this.actionSelectAll.setEnabled(hasSelectableItems);
+    this.actionSelectAll.setAlpha(hasSelectableItems ? 1.0f : 0.38f);
   }
 
   private void toggleSelectAll() {
@@ -1683,6 +1640,7 @@ public class FilePickerDialogFragment extends DialogFragment
       this.adapter.setFiles(this.currentDirectory, this.currentDirFiles, false);
     }
     this.adapter.setSelectedFiles(savedSelection);
+    updateSelectAllButton();
     applyLayoutStyle();
     if (firstVisiblePosition > 0) {
       this.filesRecyclerView.scrollToPosition(firstVisiblePosition);
@@ -1726,6 +1684,28 @@ public class FilePickerDialogFragment extends DialogFragment
     this.pullToRefresh.setEnabled(hasPermission && !isSearchVisible);
   }
 
+  private void updateActionBarVisibility() {
+    if (this.rootView == null) {
+      return;
+    }
+    boolean hasPermission =
+        this.permissionManager != null && this.permissionManager.hasStoragePermission();
+    boolean searching = this.searchManager != null && this.searchManager.isSearchVisible();
+    boolean showBar = this.options.isShowActionBar();
+    View actionBarScroll = this.rootView.findViewById(R.id.action_bar_scroll);
+    if (actionBarScroll != null) {
+      actionBarScroll.setVisibility(showBar && !searching ? View.VISIBLE : View.GONE);
+    }
+    View actionBarDivider = this.rootView.findViewById(R.id.action_bar_divider);
+    if (actionBarDivider != null) {
+      actionBarDivider.setVisibility(showBar && !searching ? View.VISIBLE : View.GONE);
+    }
+    View actionBarContainer = this.rootView.findViewById(R.id.action_bar_container);
+    if (actionBarContainer != null) {
+      actionBarContainer.setVisibility(hasPermission && showBar ? View.VISIBLE : View.GONE);
+    }
+  }
+
   public void updatePermissionUI() {
     boolean hasPermission =
         this.permissionManager != null && this.permissionManager.hasStoragePermission();
@@ -1747,10 +1727,7 @@ public class FilePickerDialogFragment extends DialogFragment
     if (!hasPermission && this.searchManager != null && this.searchManager.isSearchVisible()) {
       this.searchManager.hideSearch();
     }
-    View actionBarContainer = this.rootView.findViewById(R.id.action_bar_container);
-    if (actionBarContainer != null) {
-      actionBarContainer.setVisibility(hasPermission ? 0 : 8);
-    }
+    updateActionBarVisibility();
     if (this.emptyState != null && !hasPermission) {
       this.emptyState.setVisibility(View.GONE);
     }

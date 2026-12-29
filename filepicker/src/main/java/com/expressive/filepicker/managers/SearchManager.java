@@ -124,8 +124,7 @@ public class SearchManager {
     this.searchSubfoldersToggle.setTextColor(color);
     Drawable icon =
         AppCompatResources.getDrawable(
-            this.context,
-            isChecked ? R.drawable.folder_data_24dp : R.drawable.outline_folder_24);
+            this.context, isChecked ? R.drawable.folder_data_24dp : R.drawable.outline_folder_24);
     if (icon != null) {
       icon = DrawableCompat.wrap(icon).mutate();
       DrawableCompat.setTint(icon, color);
@@ -173,7 +172,8 @@ public class SearchManager {
     if (!isRecursive) {
       List<File> filtered = new ArrayList<File>();
       for (File file : currentDirFiles) {
-        if (file.getName().toLowerCase(Locale.getDefault()).contains(this.searchQuery)) {
+        if (file.getName().toLowerCase(Locale.getDefault()).contains(this.searchQuery)
+            && shouldIncludeInSearch(file)) {
           filtered.add(file);
         }
       }
@@ -306,6 +306,7 @@ public class SearchManager {
       return;
     }
     this.isSearchVisible = true;
+    this.searchToolbar.animate().cancel();
     this.searchToolbar.setAlpha(0.0f);
     this.searchToolbar.setTranslationY(100.0f);
     this.searchToolbar.setVisibility(View.VISIBLE);
@@ -347,30 +348,25 @@ public class SearchManager {
   }
 
   public void hideSearch() {
-    if (this.isSearchVisible) {
-      this.isSearchVisible = false;
-      InputMethodManager imm =
-          (InputMethodManager) this.context.getSystemService(Context.INPUT_METHOD_SERVICE);
-      if (imm != null) {
-        imm.hideSoftInputFromWindow(this.searchEditText.getWindowToken(), 0);
-      }
-      this.searchToolbar
-          .animate()
-          .alpha(0.0f)
-          .translationY(this.searchToolbar.getHeight())
-          .setDuration(200L)
-          .withEndAction(
-              new Runnable() {
-                @Override
-                public final void run() {
-                  hideSearchToolbar();
-                }
-              })
-          .start();
-      if (this.searchListener != null) {
-        this.searchListener.onSearchVisibilityChanged(false);
-      }
+    if (!this.isSearchVisible) {
+      return;
     }
+    this.isSearchVisible = false;
+    InputMethodManager imm =
+        (InputMethodManager) this.context.getSystemService(Context.INPUT_METHOD_SERVICE);
+    if (imm != null) {
+      imm.hideSoftInputFromWindow(this.searchEditText.getWindowToken(), 0);
+    }
+    // Hide immediately instead of fading out: an alpha/translation animation leaves the
+    // card visible over the restored bottom bar while the keyboard is still closing.
+    this.searchToolbar.animate().cancel();
+    this.searchToolbar.setVisibility(View.GONE);
+    this.searchToolbar.setAlpha(1.0f);
+    this.searchToolbar.setTranslationY(0.0f);
+    if (this.searchListener != null) {
+      this.searchListener.onSearchVisibilityChanged(false);
+    }
+    hideSearchToolbar();
   }
 
   void hideSearchToolbar() {

@@ -22,18 +22,36 @@ public class NavigationManager {
     initializeCurrentDirectory();
   }
 
+  public static String getLastDirectoryKey(FilePickerOptions options) {
+    String key = options != null ? options.getPreferenceKey() : null;
+    if (key == null || key.trim().isEmpty()) {
+      return KEY_LAST_DIRECTORY;
+    }
+    return KEY_LAST_DIRECTORY + ":" + key.trim();
+  }
+
+  public static boolean canRememberDirectory(FilePickerOptions options) {
+    if (options == null || !options.isRememberLastDirectory()) {
+      return false;
+    }
+    String initialDirectory = options.getInitialDirectory();
+    return initialDirectory == null || initialDirectory.trim().isEmpty();
+  }
+
   private void initializeCurrentDirectory() {
     if (this.options.getInitialDirectory() != null) {
       this.currentDirectory = new File(this.options.getInitialDirectory());
       return;
     }
-    String lastDir = this.sharedPreferences.getString(KEY_LAST_DIRECTORY, null);
-    if (lastDir != null && new File(lastDir).exists() && new File(lastDir).canRead()) {
-      this.currentDirectory = new File(lastDir);
-    } else {
-      File externalStorageDir = Environment.getExternalStorageDirectory();
-      this.currentDirectory = externalStorageDir != null ? externalStorageDir : new File("/");
+    if (canRememberDirectory(this.options)) {
+      String lastDir = this.sharedPreferences.getString(getLastDirectoryKey(this.options), null);
+      if (lastDir != null && new File(lastDir).exists() && new File(lastDir).canRead()) {
+        this.currentDirectory = new File(lastDir);
+        return;
+      }
     }
+    File externalStorageDir = Environment.getExternalStorageDirectory();
+    this.currentDirectory = externalStorageDir != null ? externalStorageDir : new File("/");
   }
 
   public File getCurrentDirectory() {
@@ -43,9 +61,7 @@ public class NavigationManager {
   public void setCurrentDirectory(File directory) {
     if (directory != null && directory.exists() && directory.canRead()) {
       this.currentDirectory = directory;
-      if (this.options.isRememberLastDirectory()) {
-        saveLastDirectory();
-      }
+      saveLastDirectory();
     }
   }
 
@@ -150,17 +166,15 @@ public class NavigationManager {
   }
 
   public void saveLastDirectory() {
-    if (this.currentDirectory != null) {
+    if (this.currentDirectory != null && canRememberDirectory(this.options)) {
       this.sharedPreferences
           .edit()
-          .putString(KEY_LAST_DIRECTORY, this.currentDirectory.getAbsolutePath())
+          .putString(getLastDirectoryKey(this.options), this.currentDirectory.getAbsolutePath())
           .apply();
     }
   }
 
   public void cleanup() {
-    if (this.options.isRememberLastDirectory()) {
-      saveLastDirectory();
-    }
+    saveLastDirectory();
   }
 }

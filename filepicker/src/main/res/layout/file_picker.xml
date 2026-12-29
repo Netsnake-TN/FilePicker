@@ -256,13 +256,6 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="4dp">
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/cancel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cancel"
-                    android:layout_marginEnd="16dp"
-                    style="@style/Widget.Material3.Button.TextButton"/>
-                <com.google.android.material.button.MaterialButton
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                     android:id="@+id/select"
                     android:layout_width="wrap_content"
@@ -290,7 +283,8 @@
                     android:gravity="center_vertical"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:paddingHorizontal="8dp">
+                    android:paddingStart="16dp"
+                    android:paddingEnd="4dp">
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/search_layout"
                         android:layout_width="0dp"
@@ -298,8 +292,7 @@
                         android:layout_weight="1"
                         app:boxBackgroundMode="none"
                         app:endIconMode="none"
-                        app:hintEnabled="false"
-                        app:startIconDrawable="@drawable/rounded_search_24">
+                        app:hintEnabled="false">
                         <com.google.android.material.textfield.TextInputEditText
                             android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
                             android:id="@+id/search_edit_text"
@@ -324,6 +317,25 @@
                         android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                         android:background="@drawable/search_scope_background"
                         app:drawableStartCompat="@drawable/outline_folder_24"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/search_close"
+                        android:padding="0dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="2dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:contentDescription="@string/close_search"
+                        app:icon="@drawable/rounded_close_24"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="22dp"
+                        app:iconTint="?attr/colorOnSurfaceVariant"
+                        style="@style/Widget.Material3.Button.IconButton"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </FrameLayout>
